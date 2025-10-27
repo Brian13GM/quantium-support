@@ -1,0 +1,13 @@
+{
+  "tags": [ { "name": "Encuestas", "description": "Gestión de encuestas." } ],
+  "paths": {
+    "/api/encuestas": {
+      "get": { "tags": ["Encuestas"], "summary": "Listar encuestas.", "description": "Requiere roles: admin, soporte.", "responses": { "200": { "description": "Listado exitoso." } } },
+  "post": { "tags": ["Encuestas"], "summary": "Crear encuesta.", "description": "Requiere roles: admin, soporte.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "incidenciaId": {"type": "integer"}, "usuarioId": {"type": "integer"}, "calificacion": {"type": "integer"}, "comentario": {"type": "string"} }, "required": ["incidenciaId", "usuarioId", "calificacion"] } } } }, "responses": { "201": { "description": "Creado." } } }
+    },
+    "/api/encuestas/{id}": {
+      "put": { "tags": ["Encuestas"], "summary": "Actualizar encuesta.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Actualizado." } } },
+      "delete": { "tags": ["Encuestas"], "summary": "Eliminar encuesta.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "responses": { "204": { "description": "Eliminado." } } }
+    }
+  }
+}

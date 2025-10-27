@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantium - Sistema de Gestión de Soporte Técnico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <link rel="stylesheet" href="Css/styles.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <h1>Quantium</h1>
+                <p>Soporte Técnico</p>
+            </div>
+            <div class="menu">
+                <a href="#" class="menu-item active" data-content="dashboard-content"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="#" class="menu-item" data-modal="profileModal"><i class="fas fa-user-circle"></i> Mi perfil</a>
+                <a href="#" class="menu-item" data-modal="clientsModal"><i class="fas fa-users"></i> Clientes</a>
+                <a href="#" class="menu-item separator">**INCIDENCIAS**</a>
+                <a href="#" class="menu-item" data-modal="incidentsModal"><i class="fas fa-headset"></i> Incidencias</a>
+                <a href="#" class="menu-item" data-modal="statusModal"><i class="fas fa-tasks"></i> Estado</a>
+                <a href="#" class="menu-item separator">**GARANTIAS**</a>
+                <a href="#" class="menu-item" data-modal="warrantiesModal"><i class="fas fa-shield-alt"></i> Garantías</a>
+                <a href="#" class="menu-item separator">**REPORTES**</a>
+                <a href="#" class="menu-item" data-modal="reportsModal"><i class="fas fa-chart-line"></i> Reportes</a>
+                <a href="#" class="menu-item separator">**CONFIGURACIÓN**</a>
+                <a href="#" class="menu-item" data-modal="rolesModal"><i class="fas fa-user-tag"></i> Roles</a>
+                <a href="#" class="menu-item" data-modal="materialsModal"><i class="fas fa-tools"></i> Materiales</a>
+                <a href="#" class="menu-item" data-modal="auditModal"><i class="fas fa-history"></i> Auditoría</a>
+                <a href="#" class="menu-item" data-modal="surveyModal"><i class="fas fa-poll"></i> Encuesta</a>
+            </div>
+            <a href="#" class="menu-item logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</a>
+        </div>
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="overlay" id="overlay"></div>
+
+        <div class="main-content" id="mainContent">
+            
+            <header class="header">
+                <h2 id="pageTitle">Panel de Control</h2>
+                <div class="header-actions">
+                    <button class="settings-btn" id="settingsBtn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <div class="dropdown settings-dropdown" id="settingsDropdown">
+                        <div class="dropdown-item" id="themeToggle"><i class="fas fa-moon"></i> Alternar Modo Oscuro</div>
+                        <div class="dropdown-item" id="toggleSidebar"><i class="fas fa-exchange-alt"></i> Colapsar Sidebar</div>
+                    </div>
+                    
+                    <button class="profile-btn" id="profileBtn">
+                        <img src="https://via.placeholder.com/40" alt="Profile" class="profile-img">
+                    </button>
+                    <div class="dropdown" id="profileDropdown">
+                        <div class="dropdown-item" data-modal="profileModal"><i class="fas fa-user"></i> Ver Perfil</div>
+                        <div class="dropdown-item" id="dropdownLogoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="dashboard-content" class="content-view active">
+                
+                <div class="stats-container">
+                    <div class="stat-card" id="clientsCard">
+                        <div class="stat-icon clients"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <h3 id="clientsCount">0</h3>
+                            <p>Clientes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="warrantiesCard">
+                        <div class="stat-icon warranties"><i class="fas fa-shield-alt"></i></div>
+                        <div class="stat-info">
+                            <h3 id="warrantiesCount">0</h3>
+                            <p>Garantías Activas</p>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="reportsCard">
+                        <div class="stat-icon reports"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-info">
+                            <h3 id="reportsCount">0</h3>
+                            <p>Reportes Generados</p>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="incidentsCard">
+                        <div class="stat-icon incidents"><i class="fas fa-headset"></i></div>
+                        <div class="stat-info">
+                            <h3 id="incidentsCount">0</h3>
+                            <p>Incidencias Pendientes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <h3 id="currentMonthYear">Octubre 2025</h3>
+                            <div class="calendar-nav">
+                                <button id="prevMonthBtn"><i class="fas fa-chevron-left"></i></button>
+                                <button id="todayBtn">Hoy</button>
+                                <button id="nextMonthBtn"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid">
+                            <div class="calendar-day-header">Dom</div>
+                            <div class="calendar-day-header">Lun</div>
+                            <div class="calendar-day-header">Mar</div>
+                            <div class="calendar-day-header">Mié</div>
+                            <div class="calendar-day-header">Jue</div>
+                            <div class="calendar-day-header">Vie</div>
+                            <div class="calendar-day-header">Sáb</div>
+                            </div>
+                    </div>
+
+                    <div class="activities-container">
+                        <div class="activities-header">
+                            <h3>Actividades Recientes</h3>
+                            <a href="#" class="btn btn-info btn-sm"><i class="fas fa-list"></i> Ver Todo</a>
+                        </div>
+                        <div class="activities-list" id="activitiesList">
+                            </div>
+                    </div>
+                </div>
+            </div>
+            
+            </div>
+    </div>
+
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-modal-content">
+            <div class="profile-modal-header">
+                <h2>Mi Perfil de Usuario</h2>
+                <button class="profile-modal-close" data-modal-close="profileModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="profile-modal-body">
+                <div class="profile-header">
+                    <img src="https://via.placeholder.com/120" alt="Avatar" class="profile-avatar">
+                    <div class="profile-basic-info">
+                        <h3 id="profileName">Javier Flores</h3>
+                        <p id="profileRole">Técnico de Soporte Senior</p>
+                        <span class="profile-status">Activo</span>
+                    </div>
+                </div>
+                
+                <div class="profile-sections">
+                    <div class="profile-section">
+                        <h4><i class="fas fa-id-card"></i> Datos Personales</h4>
+                        <div class="profile-field">
+                            <label>Nombre Completo</label>
+                            <span class="value editable" contenteditable="true">Javier Antonio Flores Cerdas</span>
+                        </div>
+                        <div class="profile-field">
+                            <label>Cédula/RUC</label>
+                            <span class="value">901230456</span>
+                        </div>
+                        <div class="profile-field">
+                            <label>Correo Electrónico</label>
+                            <span class="value editable" contenteditable="true">jflores@quantium.com</span>
+                        </div>
+                        <div class="profile-field">
+                            <label>Teléfono</label>
+                            <span class="value editable" contenteditable="true">+506 8888-9999</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-section">
+                        <h4><i class="fas fa-briefcase"></i> Datos Laborales</h4>
+                        <div class="profile-field">
+                            <label>Departamento</label>
+                            <span class="value">Soporte Técnico</span>
+                        </div>
+                        <div class="profile-field">
+                            <label>Rol Asignado</label>
+                            <span class="value">Técnico Senior</span>
+                        </div>
+                        <div class="profile-field">
+                            <label>Fecha de Contratación</label>
+                            <span class="value">2020-05-15</span>
+                        </div>
+                        <div class="profile-field">
+                            <label>Permisos</label>
+                            <span class="value">Clientes, Incidencias, Reportes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-modal-footer">
+                <button class="btn btn-secondary" data-modal-close="profileModal">Cerrar</button>
+                <button class="btn btn-primary">Guardar Cambios</button>
+                <button class="btn btn-danger" id="logoutFromProfileBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="clients-modal" id="clientsModal">
+        <div class="clients-modal-content">
+            <div class="clients-modal-header">
+                <h2>Gestión de Clientes</h2>
+                <button class="profile-modal-close" data-modal-close="clientsModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="clients-modal-body">
+                <div class="clients-tabs">
+                    <div class="clients-tab active" data-tab="register-client"><i class="fas fa-user-plus"></i> Registrar Cliente</div>
+                    <div class="clients-tab" data-tab="list-clients"><i class="fas fa-list"></i> Lista de Clientes</div>
+                </div>
+                
+                <div class="clients-tab-content active" data-content="register-client">
+                    <h3>Registro de Nuevo Cliente</h3>
+                    <form class="client-form">
+                        <div class="form-group">
+                            <label for="clientName">Nombre/Razón Social</label>
+                            <input type="text" id="clientName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="clientIdentifier">Cédula / RUC</label>
+                            <input type="text" id="clientIdentifier" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="clientContactName">Contacto Principal</label>
+                            <input type="text" id="clientContactName">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientPhone">Teléfono</label>
+                            <input type="tel" id="clientPhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientEmail">Correo Electrónico</label>
+                            <input type="email" id="clientEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="clientType">Tipo de Cliente</label>
+                            <select id="clientType">
+                                <option value="corporativo">Corporativo</option>
+                                <option value="individual">Individual</option>
+                                <option value="gobierno">Gobierno</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="clientAddress">Dirección Completa</label>
+                            <textarea id="clientAddress" rows="3"></textarea>
+                        </div>
+                        <div class="form-group full-width client-photo-upload">
+                            <img src="https://via.placeholder.com/100" alt="Foto de Cliente" class="client-photo-preview" id="clientPhotoPreview">
+                            <div>
+                                <label for="clientPhoto">Foto/Logo</label>
+                                <input type="file" id="clientPhoto" accept="image/*" style="display: none;">
+                                <button type="button" class="photo-upload-btn" onclick="document.getElementById('clientPhoto').click()"><i class="fas fa-upload"></i> Subir Foto/Logo</button>
+                            </div>
+                        </div>
+                        <div class="form-group full-width" style="text-align: right;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Registrar Cliente</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="clients-tab-content" data-content="list-clients">
+                    <div class="clients-list-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="clientSearchInput" placeholder="Buscar por nombre o RUC...">
+                        </div>
+                        <button class="btn btn-success" id="exportClientsBtn"><i class="fas fa-file-excel"></i> Exportar a Excel</button>
+                    </div>
+                    
+                    <table class="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>RUC/Cédula</th>
+                                <th>Tipo</th>
+                                <th>Contacto</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="clients-modal incidents-modal" id="incidentsModal">
+        <div class="clients-modal-content incidents-modal-content">
+            <div class="clients-modal-header incidents-modal-header">
+                <h2>Gestión de Incidencias</h2>
+                <button class="profile-modal-close" data-modal-close="incidentsModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="clients-modal-body incidents-modal-body">
+                <div class="clients-tabs incidents-tabs">
+                    <div class="clients-tab incidents-tab active" data-tab="register-incident"><i class="fas fa-pencil-alt"></i> Registrar Incidencia</div>
+                    <div class="clients-tab incidents-tab" data-tab="list-incidents"><i class="fas fa-list-alt"></i> Lista de Incidencias</div>
+                </div>
+                
+                <div class="clients-tab-content incidents-tab-content active" data-content="register-incident">
+                    <h3>Registro de Nueva Incidencia</h3>
+                    <form class="client-form incident-form">
+                        <div class="form-group">
+                            <label for="incidentId">ID de Incidencia</label>
+                            <input type="text" id="incidentId" value="INC-001" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="incidentTitle">Título/Asunto</label>
+                            <input type="text" id="incidentTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="incidentType">Tipo</label>
+                            <select id="incidentType">
+                                <option value="hardware">Hardware</option>
+                                <option value="software">Software</option>
+                                <option value="red">Red</option>
+                                <option value="consulta">Consulta</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="incidentPriority">Prioridad</label>
+                            <select id="incidentPriority" required>
+                                <option value="urgente" style="color: red;">Urgente</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Media</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="incidentClient">Cliente</label>
+                            <select id="incidentClient" required>
+                                <option value="">Seleccione un cliente</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="incidentTechnician">Técnico Asignado</label>
+                            <select id="incidentTechnician">
+                                <option value="">Asignar automáticamente</option>
+                                <option value="javier">Javier Flores</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="incidentDescription">Descripción Detallada</label>
+                            <textarea id="incidentDescription" rows="5" required></textarea>
+                        </div>
+                        <div class="form-group full-width" style="text-align: right;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Crear Incidencia</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="clients-tab-content incidents-tab-content" data-content="list-incidents">
+                    <div class="clients-list-header incidents-list-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="incidentSearchInput" placeholder="Buscar por ID, título o cliente...">
+                        </div>
+                        <div class="incidents-filters">
+                            <select id="incidentFilterStatus" class="form-group select-filter">
+                                <option value="">Todos los Estados</option>
+                                <option value="pendiente">Pendiente</option>
+                                <option value="revision">En Revisión</option>
+                                <option value="resuelto">Resuelto</option>
+                            </select>
+                            <select id="incidentFilterPriority" class="form-group select-filter">
+                                <option value="">Todas las Prioridades</option>
+                                <option value="urgente">Urgente</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Media</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                            <button class="btn btn-secondary" id="exportIncidentsPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                        </div>
+                    </div>
+                    
+                    <table class="clients-table incidents-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Cliente</th>
+                                <th>Técnico</th>
+                                <th>Prioridad</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incidentsTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="clients-modal warranties-modal" id="warrantiesModal">
+        <div class="clients-modal-content warranties-modal-content">
+            <div class="clients-modal-header warranties-modal-header">
+                <h2>Gestión de Garantías</h2>
+                <button class="profile-modal-close" data-modal-close="warrantiesModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="clients-modal-body">
+                <div class="clients-tabs warranties-tabs">
+                    <div class="clients-tab warranties-tab active" data-tab="register-warranty"><i class="fas fa-file-alt"></i> Registrar Garantía</div>
+                    <div class="clients-tab warranties-tab" data-tab="list-warranties"><i class="fas fa-list-alt"></i> Lista de Garantías</div>
+                </div>
+                
+                <div class="clients-tab-content warranties-tab-content active" data-content="register-warranty">
+                    <h3>Registro de Nueva Garantía</h3>
+                    <form class="client-form warranty-form">
+                        <div class="form-group">
+                            <label for="warrantyId">ID de Garantía</label>
+                            <input type="text" id="warrantyId" value="WAR-001" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="warrantyTitle">Producto/Servicio</label>
+                            <input type="text" id="warrantyTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="warrantyClient">Cliente</label>
+                            <select id="warrantyClient" required>
+                                <option value="">Seleccione un cliente</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="warrantyType">Tipo de Garantía</label>
+                            <select id="warrantyType">
+                                <option value="hardware">Hardware</option>
+                                <option value="software">Software</option>
+                                <option value="servicio">Servicio</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="warrantyStartDate">Fecha de Inicio</label>
+                            <input type="date" id="warrantyStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="warrantyEndDate">Fecha de Vencimiento</label>
+                            <input type="date" id="warrantyEndDate" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="warrantyDescription">Términos y Condiciones</label>
+                            <textarea id="warrantyDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-group full-width" style="text-align: right;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Registrar Garantía</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="clients-tab-content warranties-tab-content" data-content="list-warranties">
+                    <div class="clients-list-header warranties-list-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="warrantySearchInput" placeholder="Buscar por ID o producto...">
+                        </div>
+                        <div class="warranties-filters">
+                            <select id="warrantyFilterStatus" class="form-group select-filter">
+                                <option value="">Todos los Estados</option>
+                                <option value="activa">Activa</option>
+                                <option value="expirada">Expirada</option>
+                                <option value="pendiente">Pendiente</option>
+                            </select>
+                            <button class="btn btn-secondary" id="exportWarrantiesPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                        </div>
+                    </div>
+                    
+                    <table class="clients-table warranties-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Producto/Servicio</th>
+                                <th>Cliente</th>
+                                <th>Tipo</th>
+                                <th>Vencimiento</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warrantiesTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="clients-modal reports-modal" id="reportsModal">
+        <div class="clients-modal-content reports-modal-content">
+            <div class="clients-modal-header reports-modal-header">
+                <h2>Gestión de Reportes</h2>
+                <button class="profile-modal-close" data-modal-close="reportsModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="clients-modal-body">
+                <div class="clients-tabs reports-tabs">
+                    <div class="clients-tab reports-tab active" data-tab="generate-report"><i class="fas fa-magic"></i> Generar Reporte</div>
+                    <div class="clients-tab reports-tab" data-tab="list-reports"><i class="fas fa-list-alt"></i> Lista de Reportes</div>
+                </div>
+                
+                <div class="clients-tab-content reports-tab-content active" data-content="generate-report">
+                    <h3>Generar Nuevo Reporte</h3>
+                    <form class="client-form report-form">
+                        <div class="form-group">
+                            <label for="reportType">Tipo de Reporte</label>
+                            <select id="reportType" required>
+                                <option value="incidencias">Incidencias (Histórico)</option>
+                                <option value="clientes">Clientes (Demografía)</option>
+                                <option value="garantias">Garantías (Vencimientos)</option>
+                                <option value="tecnicos">Técnicos (Productividad)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportFormat">Formato de Salida</label>
+                            <select id="reportFormat" required>
+                                <option value="pdf">PDF</option>
+                                <option value="excel">Excel/CSV</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width report-date-range">
+                            <div class="form-group">
+                                <label for="reportStartDate">Fecha de Inicio</label>
+                                <input type="date" id="reportStartDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reportEndDate">Fecha de Fin</label>
+                                <input type="date" id="reportEndDate" required>
+                            </div>
+                        </div>
+                        <div class="form-group full-width" style="text-align: right;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-play-circle"></i> Generar Reporte</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="clients-tab-content reports-tab-content" data-content="list-reports">
+                    <div class="clients-list-header reports-list-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="reportSearchInput" placeholder="Buscar por título o tipo...">
+                        </div>
+                        <div class="reports-filters">
+                            <select id="reportFilterType" class="form-group select-filter">
+                                <option value="">Todos los Tipos</option>
+                                <option value="incidencias">Incidencias</option>
+                                <option value="clientes">Clientes</option>
+                                <option value="garantias">Garantías</option>
+                            </select>
+                            <button class="btn btn-secondary" id="exportReportListPdfBtn"><i class="fas fa-print"></i> Imprimir Lista</button>
+                        </div>
+                    </div>
+                    
+                    <table class="clients-table reports-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Tipo</th>
+                                <th>Generado por</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="clients-modal roles-modal" id="rolesModal">
+        <div class="clients-modal-content roles-modal-content">
+            <div class="clients-modal-header roles-modal-header">
+                <h2>Gestión de Roles y Permisos</h2>
+                <button class="profile-modal-close" data-modal-close="rolesModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="clients-modal-body">
+                <div class="clients-tabs roles-tabs">
+                    <div class="clients-tab roles-tab active" data-tab="create-role"><i class="fas fa-plus-circle"></i> Crear Rol</div>
+                    <div class="clients-tab roles-tab" data-tab="list-roles"><i class="fas fa-list-alt"></i> Lista de Roles</div>
+                </div>
+                
+                <div class="clients-tab-content roles-tab-content active" data-content="create-role">
+                    <h3>Crear Nuevo Rol</h3>
+                    <form class="client-form role-form">
+                        <div class="form-group">
+                            <label for="roleName">Nombre del Rol</label>
+                            <input type="text" id="roleName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="roleType">Tipo de Usuario</label>
+                            <select id="roleType">
+                                <option value="administrator">Administrador</option>
+                                <option value="supervisor">Supervisor</option>
+                                <option value="technician">Técnico</option>
+                                <option value="client">Cliente</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="roleDescription">Descripción</label>
+                            <textarea id="roleDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Permisos Asignados</label>
+                            <div class="permission-checkboxes">
+                                <label><input type="checkbox" value="clientes_rw"> Clientes (Lectura/Escritura)</label>
+                                <label><input type="checkbox" value="incidencias_rw"> Incidencias (Lectura/Escritura)</label>
+                                <label><input type="checkbox" value="reportes_r"> Reportes (Lectura)</label>
+                                <label><input type="checkbox" value="config_rw"> Configuración del Sistema</label>
+                            </div>
+                        </div>
+                        <div class="form-group full-width" style="text-align: right;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar Rol</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="clients-tab-content roles-tab-content" data-content="list-roles">
+                    <div class="clients-list-header roles-list-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="roleSearchInput" placeholder="Buscar por nombre de rol...">
+                        </div>
+                        <div class="roles-filters">
+                            <select id="roleFilterStatus" class="form-group select-filter">
+                                <option value="">Todos los Estados</option>
+                                <option value="active">Activo</option>
+                                <option value="inactive">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <table class="clients-table roles-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Usuarios Asignados</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rolesTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="email-modal" id="emailModal">
+        <div class="email-modal-content">
+            <div class="email-modal-header">
+                <h2>Enviar Correo Electrónico</h2>
+                <button class="profile-modal-close" data-modal-close="emailModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="email-modal-body">
+                <form id="emailForm" class="email-form">
+                    <div class="form-group">
+                        <label for="emailTo">Para:</label>
+                        <input type="email" id="emailTo" required placeholder="destinatario@ejemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="emailSubject">Asunto:</label>
+                        <input type="text" id="emailSubject" required placeholder="Reporte de Incidencias">
+                    </div>
+                    <div class="form-group">
+                        <label for="emailBody">Cuerpo del Mensaje:</label>
+                        <textarea id="emailBody" rows="6" required></textarea>
+                    </div>
+                    <div class="email-attachments" id="emailAttachments">
+                        </div>
+                    <div class="form-group" style="text-align: right;">
+                        <button type="submit" class="btn btn-primary" id="sendEmailBtn"><i class="fas fa-paper-plane"></i> Enviar Correo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+
+    <script src="JS/script.js"></script>
+    <script src="/js/proxy.php" defer></script>
+</body>
+</html>

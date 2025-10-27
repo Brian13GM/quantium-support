@@ -1,0 +1,17 @@
+.profile-page{background:var(--card-bg);border-radius:12px;box-shadow:var(--card-shadow);padding:20px}
+.profile-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.profile-title{display:flex;align-items:center;gap:10px}
+.profile-title h2{margin:0;color:var(--primary-color)}
+.profile-card{display:flex;gap:16px;align-items:flex-start;background:var(--card-bg);border:1px solid #eee;border-radius:12px;padding:16px}
+.avatar img{width:96px;height:96px;border-radius:50%;border:1px solid #ddd}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
+.info-item .label{display:block;font-size:.85rem;opacity:.7;margin-bottom:2px}
+.info-item .value{font-weight:600}
+.badge.role{background:#e8f0fe;color:#1a73e8;padding:4px 8px;border-radius:999px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.form-group{display:flex;flex-direction:column}
+.input,.select,.textarea{border:1px solid #ddd;border-radius:8px;padding:8px;background:#fff}
+.textarea{resize:vertical}
+.btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer}
+.btn-primary{background:var(--primary-color);color:#fff}
+.btn-secondary{background:#e9ecef;color:#333}

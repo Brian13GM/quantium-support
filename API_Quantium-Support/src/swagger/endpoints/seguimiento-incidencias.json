@@ -1,0 +1,13 @@
+{
+  "tags": [ { "name": "SeguimientoIncidencias", "description": "Gestión de seguimiento de incidencias." } ],
+  "paths": {
+    "/api/seguimiento-incidencias": {
+      "get": { "tags": ["SeguimientoIncidencias"], "summary": "Listar seguimientos.", "description": "Requiere roles: admin, soporte.", "responses": { "200": { "description": "Listado exitoso." } } },
+      "post": { "tags": ["SeguimientoIncidencias"], "summary": "Crear seguimiento.", "description": "Requiere roles: admin, soporte.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "incidenciaId": {"type": "integer"}, "usuarioId": {"type": "integer"}, "comentario": {"type": "string"} }, "required": ["incidenciaId","usuarioId","comentario"] } } } }, "responses": { "201": { "description": "Creado." } } }
+    },
+    "/api/seguimiento-incidencias/{id}": {
+      "put": { "tags": ["SeguimientoIncidencias"], "summary": "Actualizar seguimiento.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Actualizado." } } },
+      "delete": { "tags": ["SeguimientoIncidencias"], "summary": "Eliminar seguimiento.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "responses": { "204": { "description": "Eliminado." } } }
+    }
+  }
+}

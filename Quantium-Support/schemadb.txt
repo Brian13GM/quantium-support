@@ -1,0 +1,145 @@
+CREATE DATABASE IF NOT EXISTS `quantium_support`
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
+
+USE `quantium_support`;
+
+CREATE TABLE `roles` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(50) NOT NULL,
+  `descripcion` varchar(255) DEFAULT NULL,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nombre` (`nombre`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `usuarios` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(100) NOT NULL,
+  `apellidos` varchar(100) NOT NULL,
+  `cedula` varchar(20) NOT NULL,
+  `telefono` varchar(20) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `rol_id` int NOT NULL,
+  `tipo` enum('individual','empresa') DEFAULT 'individual',
+  `direccion` varchar(255) DEFAULT NULL,
+  `ciudad` varchar(100) DEFAULT NULL,
+  `provincia` varchar(100) DEFAULT NULL,
+  `codigo_postal` varchar(10) DEFAULT NULL,
+  `foto` varchar(255) DEFAULT NULL,
+  `estado` enum('activo','inactivo') DEFAULT 'activo',
+  `departamento` varchar(50) DEFAULT NULL,
+  `fecha_ingreso` date DEFAULT NULL,
+  `id_empleado` varchar(20) DEFAULT NULL,
+  `access_token` varchar(255) DEFAULT NULL,
+  `access_token_expiracion` datetime DEFAULT NULL,
+  `refresh_token` varchar(255) DEFAULT NULL,
+  `refresh_token_expiracion` datetime DEFAULT NULL,
+  `reset_token` varchar(255) DEFAULT NULL,
+  `reset_token_expiracion` datetime DEFAULT NULL,
+  `reset_token_usado` tinyint(1) DEFAULT '0',
+  `ultimo_cambio_password` datetime DEFAULT NULL,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cedula` (`cedula`),
+  UNIQUE KEY `email` (`email`),
+  KEY `fk_usuarios_roles` (`rol_id`),
+  CONSTRAINT `fk_usuarios_roles` FOREIGN KEY (`rol_id`) REFERENCES `roles` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `incidencias` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `titulo` varchar(200) NOT NULL,
+  `descripcion` text NOT NULL,
+  `tipo` enum('hardware','software','redes','mantenimiento') NOT NULL,
+  `prioridad` enum('critica','media','baja') DEFAULT 'media',
+  `estado` enum('abierta','en_progreso','pendiente','resuelta','cerrada','reabierta') DEFAULT 'abierta',
+  `usuario_id` int NOT NULL, -- antes cliente_id
+  `tecnico_asignado_id` int DEFAULT NULL,
+  `supervisor_id` int DEFAULT NULL,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `fecha_resolucion` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `usuario_id` (`usuario_id`),
+  KEY `tecnico_asignado_id` (`tecnico_asignado_id`),
+  KEY `supervisor_id` (`supervisor_id`),
+  CONSTRAINT `incidencias_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `incidencias_ibfk_2` FOREIGN KEY (`tecnico_asignado_id`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `incidencias_ibfk_3` FOREIGN KEY (`supervisor_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `garantias` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `usuario_id` int NOT NULL, -- antes cliente_id
+  `producto` varchar(100) NOT NULL,
+  `descripcion` text,
+  `tipo` enum('hardware','software','servicio') NOT NULL,
+  `fecha_inicio` date NOT NULL,
+  `fecha_fin` date NOT NULL,
+  `estado` enum('activa','expirada','pendiente') DEFAULT 'activa',
+  `documento` varchar(255) DEFAULT NULL,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `usuario_id` (`usuario_id`),
+  CONSTRAINT `garantias_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `encuestas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `incidencia_id` int NOT NULL,
+  `usuario_id` int NOT NULL, -- antes cliente_id
+  `calificacion` int NOT NULL,
+  `comentario` text,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `incidencia_id` (`incidencia_id`),
+  KEY `usuario_id` (`usuario_id`),
+  CONSTRAINT `encuestas_ibfk_1` FOREIGN KEY (`incidencia_id`) REFERENCES `incidencias` (`id`),
+  CONSTRAINT `encuestas_ibfk_2` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `encuestas_chk_1` CHECK ((`calificacion` between 1 and 5))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `adjuntos_incidencias` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `incidencia_id` int NOT NULL,
+  `nombre_archivo` varchar(255) NOT NULL,
+  `ruta_archivo` varchar(255) NOT NULL,
+  `tipo_archivo` varchar(50) DEFAULT NULL,
+  `fecha_subida` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `incidencia_id` (`incidencia_id`),
+  CONSTRAINT `adjuntos_incidencias_ibfk_1` FOREIGN KEY (`incidencia_id`) REFERENCES `incidencias` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `seguimiento_incidencias` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `incidencia_id` int NOT NULL,
+  `usuario_id` int NOT NULL,
+  `comentario` text NOT NULL,
+  `fecha` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `incidencia_id` (`incidencia_id`),
+  KEY `usuario_id` (`usuario_id`),
+  CONSTRAINT `seguimiento_incidencias_ibfk_1` FOREIGN KEY (`incidencia_id`) REFERENCES `incidencias` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `seguimiento_incidencias_ibfk_2` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `sesiones` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `usuario_id` int NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `fecha_expiracion` datetime NOT NULL,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `usuario_id` (`usuario_id`),
+  CONSTRAINT `sesiones_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO roles (nombre, descripcion) VALUES
+('admin', 'Acceso total al sistema y gestión de usuarios'),
+('soporte', 'Supervisa las incidencias y asigna técnicos'),
+('cliente', 'Reporta incidencias y consulta su estado'); 

@@ -1,0 +1,15 @@
+{
+  "tags": [
+    { "name": "AdjuntosIncidencias", "description": "Gestión de adjuntos de incidencias." }
+  ],
+  "paths": {
+    "/api/adjuntos-incidencias": {
+      "get": { "tags": ["AdjuntosIncidencias"], "summary": "Listar adjuntos.", "description": "Requiere roles: admin, soporte.", "responses": { "200": { "description": "Listado exitoso." } } },
+      "post": { "tags": ["AdjuntosIncidencias"], "summary": "Crear adjunto.", "description": "Requiere roles: admin, soporte.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "incidenciaId": {"type": "integer"}, "nombreArchivo": {"type": "string"}, "rutaArchivo": {"type": "string"}, "tipoArchivo": {"type": "string"} }, "required": ["incidenciaId", "nombreArchivo", "rutaArchivo"] } } } }, "responses": { "201": { "description": "Creado." } } }
+    },
+    "/api/adjuntos-incidencias/{id}": {
+      "put": { "tags": ["AdjuntosIncidencias"], "summary": "Actualizar adjunto.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Actualizado." } } },
+      "delete": { "tags": ["AdjuntosIncidencias"], "summary": "Eliminar adjunto.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "responses": { "204": { "description": "Eliminado." } } }
+    }
+  }
+}

@@ -1,0 +1,398 @@
+<?php
+header('Content-Type: application/json');
+require_once '../config/db.php';
+
+class IncidenciasAPI {
+    private $db;
+    
+    public function __construct() {
+        $database = new Database();
+        $this->db = $database->getConnection();
+    }
+    
+    // Obtener todas las incidencias
+    public function getIncidencias() {
+        $query = "SELECT i.*, c.nombre as cliente_nombre, c.apellidos as cliente_apellidos, 
+                         u.nombre as tecnico_nombre, u.apellidos as tecnico_apellidos
+                  FROM incidencias i
+                  LEFT JOIN clientes c ON i.id_cliente = c.id
+                  LEFT JOIN usuarios u ON i.id_tecnico = u.id
+                  ORDER BY i.fecha_creacion DESC";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute();
+        
+        $incidencias_arr = array();
+        $incidencias_arr["records"] = array();
+        
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            extract($row);
+            
+            $incidencia_item = array(
+                "id" => $id,
+                "titulo" => $titulo,
+                "descripcion" => $descripcion,
+                "tipo_incidencia" => $tipo_incidencia,
+                "prioridad" => $prioridad,
+                "estado" => $estado,
+                "id_cliente" => $id_cliente,
+                "cliente_nombre" => $cliente_nombre,
+                "cliente_apellidos" => $cliente_apellidos,
+                "id_tecnico" => $id_tecnico,
+                "tecnico_nombre" => $tecnico_nombre,
+                "tecnico_apellidos" => $tecnico_apellidos,
+                "fecha_creacion" => $fecha_creacion,
+                "fecha_actualizacion" => $fecha_actualizacion,
+                "fecha_resolucion" => $fecha_resolucion,
+                "foto" => $foto
+            );
+            
+            array_push($incidencias_arr["records"], $incidencia_item);
+        }
+        
+        return $incidencias_arr;
+    }
+    
+    // Obtener una incidencia por ID
+    public function getIncidencia($id) {
+        $query = "SELECT i.*, c.nombre as cliente_nombre, c.apellidos as cliente_apellidos, 
+                         u.nombre as tecnico_nombre, u.apellidos as tecnico_apellidos
+                  FROM incidencias i
+                  LEFT JOIN clientes c ON i.id_cliente = c.id
+                  LEFT JOIN usuarios u ON i.id_tecnico = u.id
+                  WHERE i.id = :id";
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+        
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($row) {
+            return $row;
+        } else {
+            return null;
+        }
+    }
+    
+    // Crear una nueva incidencia
+    public function createIncidencia($data) {
+        $query = "INSERT INTO incidencias 
+                  SET 
+                    titulo = :titulo, 
+                    descripcion = :descripcion, 
+                    tipo_incidencia = :tipo_incidencia, 
+                    prioridad = :prioridad, 
+                    estado = :estado, 
+                    id_cliente = :id_cliente, 
+                    id_tecnico = :id_tecnico,
+                    foto = :foto";
+        
+        $stmt = $this->db->prepare($query);
+        
+        // Sanitizar datos
+        $stmt->bindParam(':titulo', htmlspecialchars(strip_tags($data['titulo'])));
+        $stmt->bindParam(':descripcion', htmlspecialchars(strip_tags($data['descripcion'])));
+        $stmt->bindParam(':tipo_incidencia', htmlspecialchars(strip_tags($data['tipo_incidencia'])));
+        $stmt->bindParam(':prioridad', htmlspecialchars(strip_tags($data['prioridad'])));
+        $stmt->bindParam(':estado', htmlspecialchars(strip_tags($data['estado'])));
+        $stmt->bindParam(':id_cliente', $data['id_cliente']);
+        $stmt->bindParam(':id_tecnico', $data['id_tecnico']);
+        $stmt->bindParam(':foto', htmlspecialchars(strip_tags($data['foto'])));
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Actualizar una incidencia
+    public function updateIncidencia($data) {
+        $query = "UPDATE incidencias 
+                  SET 
+                    titulo = :titulo, 
+                    descripcion = :descripcion, 
+                    tipo_incidencia = :tipo_incidencia, 
+                    prioridad = :prioridad, 
+                    estado = :estado, 
+                    id_cliente = :id_cliente, 
+                    id_tecnico = :id_tecnico,
+                    foto = :foto,
+                    fecha_resolucion = :fecha_resolucion
+                  WHERE id = :id";
+        
+        $stmt = $this->db->prepare($query);
+        
+        // Sanitizar datos
+        $stmt->bindParam(':titulo', htmlspecialchars(strip_tags($data['titulo'])));
+        $stmt->bindParam(':descripcion', htmlspecialchars(strip_tags($data['descripcion'])));
+        $stmt->bindParam(':tipo_incidencia', htmlspecialchars(strip_tags($data['tipo_incidencia'])));
+        $stmt->bindParam(':prioridad', htmlspecialchars(strip_tags($data['prioridad'])));
+        $stmt->bindParam(':estado', htmlspecialchars(strip_tags($data['estado'])));
+        $stmt->bindParam(':id_cliente', $data['id_cliente']);
+        $stmt->bindParam(':id_tecnico', $data['id_tecnico']);
+        $stmt->bindParam(':foto', htmlspecialchars(strip_tags($data['foto'])));
+        $stmt->bindParam(':fecha_resolucion', $data['fecha_resolucion']);
+        $stmt->bindParam(':id', $data['id']);
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Cambiar estado de una incidencia
+    public function updateIncidenciaEstado($id, $estado) {
+        $query = "UPDATE incidencias SET estado = :estado";
+        
+        // Si el estado es "resuelta", actualizar la fecha de resolución
+        if ($estado == 'resuelta') {
+            $query .= ", fecha_resolucion = NOW()";
+        }
+        
+        $query .= " WHERE id = :id";
+        
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':estado', $estado);
+        $stmt->bindParam(':id', $id);
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Eliminar una incidencia
+    public function deleteIncidencia($id) {
+        $query = "DELETE FROM incidencias WHERE id = :id";
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':id', $id);
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Filtrar incidencias
+    public function filterIncidencias($filters) {
+        $query = "SELECT i.*, c.nombre as cliente_nombre, c.apellidos as cliente_apellidos, 
+                         u.nombre as tecnico_nombre, u.apellidos as tecnico_apellidos
+                  FROM incidencias i
+                  LEFT JOIN clientes c ON i.id_cliente = c.id
+                  LEFT JOIN usuarios u ON i.id_tecnico = u.id
+                  WHERE 1=1";
+        
+        // Añadir filtros si existen
+        if (!empty($filters['estado'])) {
+            $query .= " AND i.estado = :estado";
+        }
+        
+        if (!empty($filters['prioridad'])) {
+            $query .= " AND i.prioridad = :prioridad";
+        }
+        
+        if (!empty($filters['tipo_incidencia'])) {
+            $query .= " AND i.tipo_incidencia = :tipo_incidencia";
+        }
+        
+        if (!empty($filters['id_cliente'])) {
+            $query .= " AND i.id_cliente = :id_cliente";
+        }
+        
+        if (!empty($filters['id_tecnico'])) {
+            $query .= " AND i.id_tecnico = :id_tecnico";
+        }
+        
+        $query .= " ORDER BY i.fecha_creacion DESC";
+        
+        $stmt = $this->db->prepare($query);
+        
+        // Vincular parámetros de filtro
+        if (!empty($filters['estado'])) {
+            $stmt->bindParam(':estado', $filters['estado']);
+        }
+        
+        if (!empty($filters['prioridad'])) {
+            $stmt->bindParam(':prioridad', $filters['prioridad']);
+        }
+        
+        if (!empty($filters['tipo_incidencia'])) {
+            $stmt->bindParam(':tipo_incidencia', $filters['tipo_incidencia']);
+        }
+        
+        if (!empty($filters['id_cliente'])) {
+            $stmt->bindParam(':id_cliente', $filters['id_cliente']);
+        }
+        
+        if (!empty($filters['id_tecnico'])) {
+            $stmt->bindParam(':id_tecnico', $filters['id_tecnico']);
+        }
+        
+        $stmt->execute();
+        
+        $incidencias_arr = array();
+        $incidencias_arr["records"] = array();
+        
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            extract($row);
+            
+            $incidencia_item = array(
+                "id" => $id,
+                "titulo" => $titulo,
+                "descripcion" => $descripcion,
+                "tipo_incidencia" => $tipo_incidencia,
+                "prioridad" => $prioridad,
+                "estado" => $estado,
+                "id_cliente" => $id_cliente,
+                "cliente_nombre" => $cliente_nombre,
+                "cliente_apellidos" => $cliente_apellidos,
+                "id_tecnico" => $id_tecnico,
+                "tecnico_nombre" => $tecnico_nombre,
+                "tecnico_apellidos" => $tecnico_apellidos,
+                "fecha_creacion" => $fecha_creacion,
+                "fecha_actualizacion" => $fecha_actualizacion,
+                "fecha_resolucion" => $fecha_resolucion,
+                "foto" => $foto
+            );
+            
+            array_push($incidencias_arr["records"], $incidencia_item);
+        }
+        
+        return $incidencias_arr;
+    }
+    
+    // Obtener incidencias para el calendario
+    public function getIncidenciasCalendario($month, $year) {
+        $query = "SELECT i.*, c.nombre as cliente_nombre, c.apellidos as cliente_apellidos
+                  FROM incidencias i
+                  LEFT JOIN clientes c ON i.id_cliente = c.id
+                  WHERE MONTH(i.fecha_creacion) = :month AND YEAR(i.fecha_creacion) = :year
+                  ORDER BY i.fecha_creacion";
+        
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':month', $month);
+        $stmt->bindParam(':year', $year);
+        $stmt->execute();
+        
+        $incidencias_arr = array();
+        
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            extract($row);
+            
+            $incidencia_item = array(
+                "id" => $id,
+                "titulo" => $titulo,
+                "estado" => $estado,
+                "prioridad" => $prioridad,
+                "fecha_creacion" => $fecha_creacion,
+                "cliente_nombre" => $cliente_nombre,
+                "cliente_apellidos" => $cliente_apellidos
+            );
+            
+            array_push($incidencias_arr, $incidencia_item);
+        }
+        
+        return $incidencias_arr;
+    }
+}
+
+// Procesar la solicitud
+ $incidencias = new IncidenciasAPI();
+
+// Obtener el método de solicitud
+ $method = $_SERVER['REQUEST_METHOD'];
+
+switch ($method) {
+    case 'GET':
+        if (isset($_GET['id'])) {
+            $response = $incidencias->getIncidencia($_GET['id']);
+        } elseif (isset($_GET['calendario']) && isset($_GET['month']) && isset($_GET['year'])) {
+            $response = $incidencias->getIncidenciasCalendario($_GET['month'], $_GET['year']);
+        } elseif (isset($_GET['filter'])) {
+            $filters = array();
+            
+            if (isset($_GET['estado'])) {
+                $filters['estado'] = $_GET['estado'];
+            }
+            
+            if (isset($_GET['prioridad'])) {
+                $filters['prioridad'] = $_GET['prioridad'];
+            }
+            
+            if (isset($_GET['tipo_incidencia'])) {
+                $filters['tipo_incidencia'] = $_GET['tipo_incidencia'];
+            }
+            
+            if (isset($_GET['id_cliente'])) {
+                $filters['id_cliente'] = $_GET['id_cliente'];
+            }
+            
+            if (isset($_GET['id_tecnico'])) {
+                $filters['id_tecnico'] = $_GET['id_tecnico'];
+            }
+            
+            $response = $incidencias->filterIncidencias($filters);
+        } else {
+            $response = $incidencias->getIncidencias();
+        }
+        echo json_encode($response);
+        break;
+        
+    case 'POST':
+        $data = json_decode(file_get_contents("php://input"), true);
+        if ($incidencias->createIncidencia($data)) {
+            http_response_code(201);
+            echo json_encode(array("message" => "Incidencia creada exitosamente."));
+        } else {
+            http_response_code(503);
+            echo json_encode(array("message" => "No se pudo crear la incidencia."));
+        }
+        break;
+        
+    case 'PUT':
+        $data = json_decode(file_get_contents("php://input"), true);
+        if ($incidencias->updateIncidencia($data)) {
+            echo json_encode(array("message" => "Incidencia actualizada exitosamente."));
+        } else {
+            http_response_code(503);
+            echo json_encode(array("message" => "No se pudo actualizar la incidencia."));
+        }
+        break;
+        
+    case 'DELETE':
+        if (isset($_GET['id'])) {
+            if ($incidencias->deleteIncidencia($_GET['id'])) {
+                echo json_encode(array("message" => "Incidencia eliminada exitosamente."));
+            } else {
+                http_response_code(503);
+                echo json_encode(array("message" => "No se pudo eliminar la incidencia."));
+            }
+        } else {
+            http_response_code(400);
+            echo json_encode(array("message" => "ID de incidencia no proporcionado."));
+        }
+        break;
+        
+    case 'PATCH':
+        if (isset($_GET['id']) && isset($_GET['estado'])) {
+            if ($incidencias->updateIncidenciaEstado($_GET['id'], $_GET['estado'])) {
+                echo json_encode(array("message" => "Estado de incidencia actualizado exitosamente."));
+            } else {
+                http_response_code(503);
+                echo json_encode(array("message" => "No se pudo actualizar el estado de la incidencia."));
+            }
+        } else {
+            http_response_code(400);
+            echo json_encode(array("message" => "ID de incidencia o estado no proporcionados."));
+        }
+        break;
+        
+    default:
+        http_response_code(405);
+        echo json_encode(array("message" => "Método no permitido."));
+        break;
+}
+?>s

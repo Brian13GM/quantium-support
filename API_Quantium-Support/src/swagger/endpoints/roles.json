@@ -1,0 +1,13 @@
+{
+  "tags": [ { "name": "Roles", "description": "Gestión de roles (admin)." } ],
+  "paths": {
+    "/api/roles": {
+      "get": { "tags": ["Roles"], "summary": "Listar roles.", "description": "Requiere roles: admin.", "responses": { "200": { "description": "Listado exitoso." } } },
+      "post": { "tags": ["Roles"], "summary": "Crear rol.", "description": "Requiere roles: admin.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "nombre": {"type": "string"}, "descripcion": {"type": "string"} }, "required": ["nombre"] } } } }, "responses": { "201": { "description": "Creado." } } }
+    },
+    "/api/roles/{id}": {
+      "put": { "tags": ["Roles"], "summary": "Actualizar rol.", "description": "Requiere roles: admin.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Actualizado." } } },
+      "delete": { "tags": ["Roles"], "summary": "Eliminar rol.", "description": "Requiere roles: admin.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "responses": { "204": { "description": "Eliminado." } } }
+    }
+  }
+}

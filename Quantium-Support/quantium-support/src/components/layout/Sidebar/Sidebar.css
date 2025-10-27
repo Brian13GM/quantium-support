@@ -1,0 +1,10 @@
+.sidebar{width:250px;background-color:var(--sidebar-bg);color:var(--secondary-color);padding:20px 0;position:fixed;height:100vh;overflow-y:auto;transition:all .3s;z-index:1000;-ms-overflow-style:none;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{width:0;height:0}
+.logo{text-align:center;margin-bottom:30px;padding:0 20px}
+.logo h1{color:var(--primary-color);font-size:28px;font-weight:700;margin-bottom:5px}
+.logo p{font-size:14px;color:var(--secondary-color)}
+.menu-item{display:flex;align-items:center;padding:12px 20px;color:var(--secondary-color);cursor:pointer;font-size:15px;white-space:nowrap;background:none;border:none;width:100%;text-align:left}
+.menu-item:hover{background:var(--hover-color)}
+.menu-item i{margin-right:15px;font-size:18px;width:20px;text-align:center}
+.menu-item.separator{font-weight:700;color:var(--primary-color);background-color:rgba(255,255,255,.05);margin-top:15px;cursor:default;pointer-events:none}
+.logout{position:sticky;bottom:0;background-color:var(--sidebar-bg)}

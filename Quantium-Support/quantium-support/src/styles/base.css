@@ -1,0 +1,23 @@
+/* Base variables and resets */
+:root {
+  --primary-color: #e63946;
+  --secondary-color: #f1faee;
+  --text-color: #212529;
+  --bg-color: #f8f9fa;
+  --sidebar-bg: #343a40;
+  --card-bg: #ffffff;
+  --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --hover-color: #d62828;
+}
+[data-theme="dark"] {
+  --primary-color: #e63946;
+  --secondary-color: #212529;
+  --text-color: #f8f9fa;
+  --bg-color: #1a1d21;
+  --sidebar-bg: #212529;
+  --card-bg: #343a40;
+  --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --hover-color: #d62828;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background: var(--bg-color); color: var(--text-color); transition: background-color .3s, color .3s; }

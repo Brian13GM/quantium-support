@@ -1,0 +1,13 @@
+{
+  "tags": [ { "name": "Garantias", "description": "Gestión de garantías." } ],
+  "paths": {
+    "/api/garantias": {
+      "get": { "tags": ["Garantias"], "summary": "Listar garantías.", "description": "Requiere roles: admin, soporte.", "responses": { "200": { "description": "Listado exitoso." } } },
+  "post": { "tags": ["Garantias"], "summary": "Crear garantía.", "description": "Requiere roles: admin.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "usuarioId": {"type": "integer"}, "producto": {"type": "string"}, "tipo": {"type": "string", "enum": ["hardware","software","servicio"]}, "fechaInicio": {"type": "string","format":"date"}, "fechaFin": {"type": "string","format":"date"}, "descripcion": {"type": "string"} }, "required": ["usuarioId","producto","tipo","fechaInicio","fechaFin"] } } } }, "responses": { "201": { "description": "Creado." } } }
+    },
+    "/api/garantias/{id}": {
+      "put": { "tags": ["Garantias"], "summary": "Actualizar garantía.", "description": "Requiere roles: admin.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Actualizado." } } },
+      "delete": { "tags": ["Garantias"], "summary": "Eliminar garantía.", "description": "Requiere roles: admin.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "responses": { "204": { "description": "Eliminado." } } }
+    }
+  }
+}

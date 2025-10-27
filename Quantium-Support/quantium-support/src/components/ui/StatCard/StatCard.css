@@ -1,0 +1,9 @@
+.stat-card{background:var(--card-bg);border-radius:10px;padding:20px;box-shadow:var(--card-shadow);display:flex;align-items:center;transition:transform .3s,box-shadow .3s;cursor:pointer;border:1px solid transparent}
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 10px 20px rgba(0,0,0,.15);border-color:var(--primary-color)}
+.stat-icon{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-right:15px;font-size:24px;color:#fff;flex-shrink:0}
+.stat-icon.clients{background-color:var(--primary-color)}
+.stat-icon.warranties{background-color:#2a9d8f}
+.stat-icon.reports{background-color:#e9c46a}
+.stat-icon.incidents{background-color:#f77f00}
+.stat-info h3{font-size:24px;margin:0 0 5px}
+.stat-info p{color:#6c757d;font-size:14px;margin:0}

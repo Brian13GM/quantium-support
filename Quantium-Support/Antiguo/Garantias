@@ -1,0 +1,330 @@
+<?php
+header('Content-Type: application/json');
+require_once '../config/db.php';
+
+class GarantiasAPI {
+    private $db;
+    
+    public function __construct() {
+        $database = new Database();
+        $this->db = $database->getConnection();
+    }
+    
+    // Obtener todas las garantías
+    public function getGarantias() {
+        $query = "SELECT g.*, c.nombre as cliente_nombre, c.apellidos as cliente_apellidos
+                  FROM garantias g
+                  LEFT JOIN clientes c ON g.id_cliente = c.id
+                  ORDER BY g.fecha_fin DESC";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute();
+        
+        $garantias_arr = array();
+        $garantias_arr["records"] = array();
+        
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            extract($row);
+            
+            $garantia_item = array(
+                "id" => $id,
+                "titulo" => $titulo,
+                "descripcion" => $descripcion,
+                "tipo_garantia" => $tipo_garantia,
+                "estado" => $estado,
+                "id_cliente" => $id_cliente,
+                "cliente_nombre" => $cliente_nombre,
+                "cliente_apellidos" => $cliente_apellidos,
+                "fecha_inicio" => $fecha_inicio,
+                "fecha_fin" => $fecha_fin,
+                "documento" => $documento,
+                "fecha_creacion" => $fecha_creacion
+            );
+            
+            array_push($garantias_arr["records"], $garantia_item);
+        }
+        
+        return $garantias_arr;
+    }
+    
+    // Obtener una garantía por ID
+    public function getGarantia($id) {
+        $query = "SELECT g.*, c.nombre as cliente_nombre, c.apellidos as cliente_apellidos
+                  FROM garantias g
+                  LEFT JOIN clientes c ON g.id_cliente = c.id
+                  WHERE g.id = :id";
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+        
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($row) {
+            return $row;
+        } else {
+            return null;
+        }
+    }
+    
+    // Crear una nueva garantía
+    public function createGarantia($data) {
+        $query = "INSERT INTO garantias 
+                  SET 
+                    titulo = :titulo, 
+                    descripcion = :descripcion, 
+                    tipo_garantia = :tipo_garantia, 
+                    estado = :estado, 
+                    id_cliente = :id_cliente, 
+                    fecha_inicio = :fecha_inicio, 
+                    fecha_fin = :fecha_fin,
+                    documento = :documento";
+        
+        $stmt = $this->db->prepare($query);
+        
+        // Sanitizar datos
+        $stmt->bindParam(':titulo', htmlspecialchars(strip_tags($data['titulo'])));
+        $stmt->bindParam(':descripcion', htmlspecialchars(strip_tags($data['descripcion'])));
+        $stmt->bindParam(':tipo_garantia', htmlspecialchars(strip_tags($data['tipo_garantia'])));
+        $stmt->bindParam(':estado', htmlspecialchars(strip_tags($data['estado'])));
+        $stmt->bindParam(':id_cliente', $data['id_cliente']);
+        $stmt->bindParam(':fecha_inicio', $data['fecha_inicio']);
+        $stmt->bindParam(':fecha_fin', $data['fecha_fin']);
+        $stmt->bindParam(':documento', htmlspecialchars(strip_tags($data['documento'])));
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Actualizar una garantía
+    public function updateGarantia($data) {
+        $query = "UPDATE garantias 
+                  SET 
+                    titulo = :titulo, 
+                    descripcion = :descripcion, 
+                    tipo_garantia = :tipo_garantia, 
+                    estado = :estado, 
+                    id_cliente = :id_cliente, 
+                    fecha_inicio = :fecha_inicio, 
+                    fecha_fin = :fecha_fin,
+                    documento = :documento
+                  WHERE id = :id";
+        
+        $stmt = $this->db->prepare($query);
+        
+        // Sanitizar datos
+        $stmt->bindParam(':titulo', htmlspecialchars(strip_tags($data['titulo'])));
+        $stmt->bindParam(':descripcion', htmlspecialchars(strip_tags($data['descripcion'])));
+        $stmt->bindParam(':tipo_garantia', htmlspecialchars(strip_tags($data['tipo_garantia'])));
+        $stmt->bindParam(':estado', htmlspecialchars(strip_tags($data['estado'])));
+        $stmt->bindParam(':id_cliente', $data['id_cliente']);
+        $stmt->bindParam(':fecha_inicio', $data['fecha_inicio']);
+        $stmt->bindParam(':fecha_fin', $data['fecha_fin']);
+        $stmt->bindParam(':documento', htmlspecialchars(strip_tags($data['documento'])));
+        $stmt->bindParam(':id', $data['id']);
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Cambiar estado de una garantía
+    public function updateGarantiaEstado($id, $estado) {
+        $query = "UPDATE garantias SET estado = :estado WHERE id = :id";
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':estado', $estado);
+        $stmt->bindParam(':id', $id);
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Eliminar una garantía
+    public function deleteGarantia($id) {
+        $query = "DELETE FROM garantias WHERE id = :id";
+        $stmt = $this->db->prepare($query);
+        $stmt->bindParam(':id', $id);
+        
+        if ($stmt->execute()) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Filtrar garantías
+    public function filterGarantias($filters) {
+        $query = "SELECT g.*, c.nombre as cliente_nombre, c.apellidos as cliente_apellidos
+                  FROM garantias g
+                  LEFT JOIN clientes c ON g.id_cliente = c.id
+                  WHERE 1=1";
+        
+        // Añadir filtros si existen
+        if (!empty($filters['estado'])) {
+            $query .= " AND g.estado = :estado";
+        }
+        
+        if (!empty($filters['tipo_garantia'])) {
+            $query .= " AND g.tipo_garantia = :tipo_garantia";
+        }
+        
+        if (!empty($filters['id_cliente'])) {
+            $query .= " AND g.id_cliente = :id_cliente";
+        }
+        
+        if (!empty($filters['proximas_a_vencer'])) {
+            $query .= " AND g.fecha_fin BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)";
+        }
+        
+        if (!empty($filters['vencidas'])) {
+            $query .= " AND g.fecha_fin < CURDATE() AND g.estado != 'caducada'";
+        }
+        
+        $query .= " ORDER BY g.fecha_fin DESC";
+        
+        $stmt = $this->db->prepare($query);
+        
+        // Vincular parámetros de filtro
+        if (!empty($filters['estado'])) {
+            $stmt->bindParam(':estado', $filters['estado']);
+        }
+        
+        if (!empty($filters['tipo_garantia'])) {
+            $stmt->bindParam(':tipo_garantia', $filters['tipo_garantia']);
+        }
+        
+        if (!empty($filters['id_cliente'])) {
+            $stmt->bindParam(':id_cliente', $filters['id_cliente']);
+        }
+        
+        $stmt->execute();
+        
+        $garantias_arr = array();
+        $garantias_arr["records"] = array();
+        
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            extract($row);
+            
+            $garantia_item = array(
+                "id" => $id,
+                "titulo" => $titulo,
+                "descripcion" => $descripcion,
+                "tipo_garantia" => $tipo_garantia,
+                "estado" => $estado,
+                "id_cliente" => $id_cliente,
+                "cliente_nombre" => $cliente_nombre,
+                "cliente_apellidos" => $cliente_apellidos,
+                "fecha_inicio" => $fecha_inicio,
+                "fecha_fin" => $fecha_fin,
+                "documento" => $documento,
+                "fecha_creacion" => $fecha_creacion
+            );
+            
+            array_push($garantias_arr["records"], $garantia_item);
+        }
+        
+        return $garantias_arr;
+    }
+}
+
+// Procesar la solicitud
+ $garantias = new GarantiasAPI();
+
+// Obtener el método de solicitud
+ $method = $_SERVER['REQUEST_METHOD'];
+
+switch ($method) {
+    case 'GET':
+        if (isset($_GET['id'])) {
+            $response = $garantias->getGarantia($_GET['id']);
+        } elseif (isset($_GET['filter'])) {
+            $filters = array();
+            
+            if (isset($_GET['estado'])) {
+                $filters['estado'] = $_GET['estado'];
+            }
+            
+            if (isset($_GET['tipo_garantia'])) {
+                $filters['tipo_garantia'] = $_GET['tipo_garantia'];
+            }
+            
+            if (isset($_GET['id_cliente'])) {
+                $filters['id_cliente'] = $_GET['id_cliente'];
+            }
+            
+            if (isset($_GET['proximas_a_vencer'])) {
+                $filters['proximas_a_vencer'] = $_GET['proximas_a_vencer'];
+            }
+            
+            if (isset($_GET['vencidas'])) {
+                $filters['vencidas'] = $_GET['vencidas'];
+            }
+            
+            $response = $garantias->filterGarantias($filters);
+        } else {
+            $response = $garantias->getGarantias();
+        }
+        echo json_encode($response);
+        break;
+        
+    case 'POST':
+        $data = json_decode(file_get_contents("php://input"), true);
+        if ($garantias->createGarantia($data)) {
+            http_response_code(201);
+            echo json_encode(array("message" => "Garantía creada exitosamente."));
+        } else {
+            http_response_code(503);
+            echo json_encode(array("message" => "No se pudo crear la garantía."));
+        }
+        break;
+        
+    case 'PUT':
+        $data = json_decode(file_get_contents("php://input"), true);
+        if ($garantias->updateGarantia($data)) {
+            echo json_encode(array("message" => "Garantía actualizada exitosamente."));
+        } else {
+            http_response_code(503);
+            echo json_encode(array("message" => "No se pudo actualizar la garantía."));
+        }
+        break;
+        
+    case 'DELETE':
+        if (isset($_GET['id'])) {
+            if ($garantias->deleteGarantia($_GET['id'])) {
+                echo json_encode(array("message" => "Garantía eliminada exitosamente."));
+            } else {
+                http_response_code(503);
+                echo json_encode(array("message" => "No se pudo eliminar la garantía."));
+            }
+        } else {
+            http_response_code(400);
+            echo json_encode(array("message" => "ID de garantía no proporcionado."));
+        }
+        break;
+        
+    case 'PATCH':
+        if (isset($_GET['id']) && isset($_GET['estado'])) {
+            if ($garantias->updateGarantiaEstado($_GET['id'], $_GET['estado'])) {
+                echo json_encode(array("message" => "Estado de garantía actualizado exitosamente."));
+            } else {
+                http_response_code(503);
+                echo json_encode(array("message" => "No se pudo actualizar el estado de la garantía."));
+            }
+        } else {
+            http_response_code(400);
+            echo json_encode(array("message" => "ID de garantía o estado no proporcionados."));
+        }
+        break;
+        
+    default:
+        http_response_code(405);
+        echo json_encode(array("message" => "Método no permitido."));
+        break;
+}
+?>

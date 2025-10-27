@@ -1,0 +1,1392 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Quantium Support",
+    "description": "Documentación generada automáticamente",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/adjuntos-incidencias": {
+      "get": {
+        "tags": [
+          "AdjuntosIncidencias"
+        ],
+        "summary": "Listar adjuntos.",
+        "description": "Requiere roles: admin, soporte.",
+        "responses": {
+          "200": {
+            "description": "Listado exitoso."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdjuntosIncidencias"
+        ],
+        "summary": "Crear adjunto.",
+        "description": "Requiere roles: admin, soporte.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "incidenciaId": {
+                    "type": "integer"
+                  },
+                  "nombreArchivo": {
+                    "type": "string"
+                  },
+                  "rutaArchivo": {
+                    "type": "string"
+                  },
+                  "tipoArchivo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "incidenciaId",
+                  "nombreArchivo",
+                  "rutaArchivo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado."
+          }
+        }
+      }
+    },
+    "/api/adjuntos-incidencias/{id}": {
+      "put": {
+        "tags": [
+          "AdjuntosIncidencias"
+        ],
+        "summary": "Actualizar adjunto.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualizado."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdjuntosIncidencias"
+        ],
+        "summary": "Eliminar adjunto.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado."
+          }
+        }
+      }
+    },
+    "/api/auditorias": {
+      "get": {
+        "tags": [
+          "Auditoria"
+        ],
+        "summary": "Obtener listado de auditorías.",
+        "description": "Requiere roles: admin, soporte.",
+        "responses": {
+          "200": {
+            "description": "Listado obtenido exitosamente."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Auditoria"
+        ],
+        "summary": "Crear una nueva auditoría.",
+        "description": "Requiere roles: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": {
+                    "type": "integer"
+                  },
+                  "accion": {
+                    "type": "string"
+                  },
+                  "tablaAfectada": {
+                    "type": "string"
+                  },
+                  "idRegistroAfectado": {
+                    "type": "integer"
+                  },
+                  "datosAnteriores": {
+                    "type": "string"
+                  },
+                  "datosNuevos": {
+                    "type": "string"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "usuarioId",
+                  "accion",
+                  "tablaAfectada",
+                  "idRegistroAfectado",
+                  "fecha"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Auditoría creada exitosamente."
+          }
+        }
+      }
+    },
+    "/api/auditorias/{id}": {
+      "put": {
+        "tags": [
+          "Auditoria"
+        ],
+        "summary": "Actualizar una auditoría por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": {
+                    "type": "integer"
+                  },
+                  "accion": {
+                    "type": "string"
+                  },
+                  "tablaAfectada": {
+                    "type": "string"
+                  },
+                  "idRegistroAfectado": {
+                    "type": "integer"
+                  },
+                  "datosAnteriores": {
+                    "type": "string"
+                  },
+                  "datosNuevos": {
+                    "type": "string"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "usuarioId",
+                  "accion",
+                  "tablaAfectada",
+                  "idRegistroAfectado",
+                  "fecha"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Auditoría actualizada exitosamente."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Auditoria"
+        ],
+        "summary": "Eliminar una auditoría por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Auditoría eliminada exitosamente."
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Iniciar sesión y obtener tokens.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens generados exitosamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida."
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cerrar sesión e invalidar tokens.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refreshToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión cerrada exitosamente."
+          },
+          "400": {
+            "description": "Solicitud inválida."
+          },
+          "403": {
+            "description": "Token inválido o ya cerrado."
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Renovar el token de acceso.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refreshToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token renovado exitosamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida."
+          },
+          "403": {
+            "description": "Token inválido o expirado."
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Restablecer la contraseña del usuario.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "newPassword": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "newPassword"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contraseña actualizada exitosamente."
+          },
+          "400": {
+            "description": "Solicitud inválida o token inválido."
+          },
+          "404": {
+            "description": "Usuario no encontrado."
+          }
+        }
+      }
+    },
+    "/api/auth/request-password-reset": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Solicitar restablecimiento de contraseña.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enlace de restablecimiento generado y registrado en los logs."
+          },
+          "400": {
+            "description": "Solicitud inválida."
+          },
+          "404": {
+            "description": "Usuario no encontrado."
+          }
+        }
+      }
+    },
+    "/api/encuestas": {
+      "get": {
+        "tags": [
+          "Encuestas"
+        ],
+        "summary": "Listar encuestas.",
+        "description": "Requiere roles: admin, soporte.",
+        "responses": {
+          "200": {
+            "description": "Listado exitoso."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Encuestas"
+        ],
+        "summary": "Crear encuesta.",
+        "description": "Requiere roles: admin, soporte.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "incidenciaId": {
+                    "type": "integer"
+                  },
+                  "usuarioId": {
+                    "type": "integer"
+                  },
+                  "calificacion": {
+                    "type": "integer"
+                  },
+                  "comentario": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "incidenciaId",
+                  "usuarioId",
+                  "calificacion"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado."
+          }
+        }
+      }
+    },
+    "/api/encuestas/{id}": {
+      "put": {
+        "tags": [
+          "Encuestas"
+        ],
+        "summary": "Actualizar encuesta.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualizado."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Encuestas"
+        ],
+        "summary": "Eliminar encuesta.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado."
+          }
+        }
+      }
+    },
+    "/api/garantias": {
+      "get": {
+        "tags": [
+          "Garantias"
+        ],
+        "summary": "Listar garantías.",
+        "description": "Requiere roles: admin, soporte.",
+        "responses": {
+          "200": {
+            "description": "Listado exitoso."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Garantias"
+        ],
+        "summary": "Crear garantía.",
+        "description": "Requiere roles: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": {
+                    "type": "integer"
+                  },
+                  "producto": {
+                    "type": "string"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "hardware",
+                      "software",
+                      "servicio"
+                    ]
+                  },
+                  "fechaInicio": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "fechaFin": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "descripcion": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "usuarioId",
+                  "producto",
+                  "tipo",
+                  "fechaInicio",
+                  "fechaFin"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado."
+          }
+        }
+      }
+    },
+    "/api/garantias/{id}": {
+      "put": {
+        "tags": [
+          "Garantias"
+        ],
+        "summary": "Actualizar garantía.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualizado."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Garantias"
+        ],
+        "summary": "Eliminar garantía.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado."
+          }
+        }
+      }
+    },
+    "/api/incidencias": {
+      "get": {
+        "tags": [
+          "Incidencias"
+        ],
+        "summary": "Listar incidencias.",
+        "description": "Requiere roles: admin, soporte.",
+        "responses": {
+          "200": {
+            "description": "Listado exitoso."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Incidencias"
+        ],
+        "summary": "Crear incidencia.",
+        "description": "Requiere roles: admin, soporte.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titulo": {
+                    "type": "string"
+                  },
+                  "descripcion": {
+                    "type": "string"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "hardware",
+                      "software",
+                      "redes",
+                      "mantenimiento"
+                    ]
+                  },
+                  "usuarioId": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "titulo",
+                  "descripcion",
+                  "tipo",
+                  "usuarioId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado."
+          }
+        }
+      }
+    },
+    "/api/incidencias/{id}": {
+      "put": {
+        "tags": [
+          "Incidencias"
+        ],
+        "summary": "Actualizar incidencia.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualizado."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Incidencias"
+        ],
+        "summary": "Eliminar incidencia.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado."
+          }
+        }
+      }
+    },
+    "/api/roles": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Listar roles.",
+        "description": "Requiere roles: admin.",
+        "responses": {
+          "200": {
+            "description": "Listado exitoso."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Crear rol.",
+        "description": "Requiere roles: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "descripcion": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado."
+          }
+        }
+      }
+    },
+    "/api/roles/{id}": {
+      "put": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Actualizar rol.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualizado."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Eliminar rol.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado."
+          }
+        }
+      }
+    },
+    "/api/seguimiento-incidencias": {
+      "get": {
+        "tags": [
+          "SeguimientoIncidencias"
+        ],
+        "summary": "Listar seguimientos.",
+        "description": "Requiere roles: admin, soporte.",
+        "responses": {
+          "200": {
+            "description": "Listado exitoso."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SeguimientoIncidencias"
+        ],
+        "summary": "Crear seguimiento.",
+        "description": "Requiere roles: admin, soporte.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "incidenciaId": {
+                    "type": "integer"
+                  },
+                  "usuarioId": {
+                    "type": "integer"
+                  },
+                  "comentario": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "incidenciaId",
+                  "usuarioId",
+                  "comentario"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado."
+          }
+        }
+      }
+    },
+    "/api/seguimiento-incidencias/{id}": {
+      "put": {
+        "tags": [
+          "SeguimientoIncidencias"
+        ],
+        "summary": "Actualizar seguimiento.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualizado."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "SeguimientoIncidencias"
+        ],
+        "summary": "Eliminar seguimiento.",
+        "description": "Requiere roles: admin, soporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado."
+          }
+        }
+      }
+    },
+    "/api/sesiones": {
+      "get": {
+        "tags": [
+          "Sesiones"
+        ],
+        "summary": "Listar sesiones.",
+        "description": "Requiere roles: admin.",
+        "responses": {
+          "200": {
+            "description": "Listado exitoso."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sesiones"
+        ],
+        "summary": "Crear sesión.",
+        "description": "Requiere roles: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": {
+                    "type": "integer"
+                  },
+                  "token": {
+                    "type": "string"
+                  },
+                  "fechaExpiracion": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "usuarioId",
+                  "token",
+                  "fechaExpiracion"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado."
+          }
+        }
+      }
+    },
+    "/api/sesiones/{id}": {
+      "put": {
+        "tags": [
+          "Sesiones"
+        ],
+        "summary": "Actualizar sesión.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Actualizado."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sesiones"
+        ],
+        "summary": "Eliminar sesión.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado."
+          }
+        }
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": [
+          "Usuario"
+        ],
+        "summary": "Obtener listado de usuarios.",
+        "description": "Requiere roles: admin.",
+        "responses": {
+          "200": {
+            "description": "Listado obtenido exitosamente."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Usuario"
+        ],
+        "summary": "Crear un nuevo usuario.",
+        "description": "Requiere roles: admin. El rol se asigna por defecto a 'cliente' (rolId=3) si no se especifica.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "apellidos": {
+                    "type": "string"
+                  },
+                  "cedula": {
+                    "type": "string"
+                  },
+                  "telefono": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "departamento": {
+                    "type": "string"
+                  },
+                  "direccion": {
+                    "type": "string"
+                  },
+                  "ciudad": {
+                    "type": "string"
+                  },
+                  "provincia": {
+                    "type": "string"
+                  },
+                  "codigoPostal": {
+                    "type": "string"
+                  },
+                  "foto": {
+                    "type": "string"
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "activo",
+                      "inactivo"
+                    ]
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "apellidos",
+                  "cedula",
+                  "telefono",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario creado exitosamente."
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}": {
+      "put": {
+        "tags": [
+          "Usuario"
+        ],
+        "summary": "Actualizar un usuario por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "apellidos": {
+                    "type": "string"
+                  },
+                  "cedula": {
+                    "type": "string"
+                  },
+                  "telefono": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "rolId": {
+                    "type": "integer"
+                  },
+                  "departamento": {
+                    "type": "string"
+                  },
+                  "direccion": {
+                    "type": "string"
+                  },
+                  "ciudad": {
+                    "type": "string"
+                  },
+                  "provincia": {
+                    "type": "string"
+                  },
+                  "codigoPostal": {
+                    "type": "string"
+                  },
+                  "foto": {
+                    "type": "string"
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "activo",
+                      "inactivo"
+                    ]
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "apellidos",
+                  "cedula",
+                  "telefono",
+                  "email",
+                  "rolId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Usuario actualizado exitosamente."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuario"
+        ],
+        "summary": "Eliminar un usuario por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Usuario eliminado exitosamente."
+          }
+        }
+      }
+    }
+  }
+}

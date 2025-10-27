@@ -1,0 +1,13 @@
+{
+  "tags": [ { "name": "Incidencias", "description": "Gestión de incidencias." } ],
+  "paths": {
+    "/api/incidencias": {
+      "get": { "tags": ["Incidencias"], "summary": "Listar incidencias.", "description": "Requiere roles: admin, soporte.", "responses": { "200": { "description": "Listado exitoso." } } },
+  "post": { "tags": ["Incidencias"], "summary": "Crear incidencia.", "description": "Requiere roles: admin, soporte.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "titulo": {"type": "string"}, "descripcion": {"type": "string"}, "tipo": {"type": "string", "enum": ["hardware","software","redes","mantenimiento"]}, "usuarioId": {"type": "integer"} }, "required": ["titulo","descripcion","tipo","usuarioId"] } } } }, "responses": { "201": { "description": "Creado." } } }
+    },
+    "/api/incidencias/{id}": {
+      "put": { "tags": ["Incidencias"], "summary": "Actualizar incidencia.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Actualizado." } } },
+      "delete": { "tags": ["Incidencias"], "summary": "Eliminar incidencia.", "description": "Requiere roles: admin, soporte.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "responses": { "204": { "description": "Eliminado." } } }
+    }
+  }
+}

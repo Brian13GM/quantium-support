@@ -1,0 +1,114 @@
+{
+  "tags": [
+    {
+      "name": "Auditoria",
+      "description": "Endpoints para el manejo de auditorías."
+    }
+  ],
+  "paths": {
+    "/api/auditorias": {
+      "get": {
+        "tags": ["Auditoria"],
+        "summary": "Obtener listado de auditorías.",
+        "description": "Requiere roles: admin, soporte.",
+        "responses": {
+          "200": {
+            "description": "Listado obtenido exitosamente."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Auditoria"],
+        "summary": "Crear una nueva auditoría.",
+        "description": "Requiere roles: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": { "type": "integer" },
+                  "accion": { "type": "string" },
+                  "tablaAfectada": { "type": "string" },
+                  "idRegistroAfectado": { "type": "integer" },
+                  "datosAnteriores": { "type": "string" },
+                  "datosNuevos": { "type": "string" },
+                  "fecha": { "type": "string", "format": "date-time" }
+                },
+                "required": ["usuarioId", "accion", "tablaAfectada", "idRegistroAfectado", "fecha"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Auditoría creada exitosamente."
+          }
+        }
+      }
+    },
+    "/api/auditorias/{id}": {
+      "put": {
+        "tags": ["Auditoria"],
+        "summary": "Actualizar una auditoría por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": { "type": "integer" },
+                  "accion": { "type": "string" },
+                  "tablaAfectada": { "type": "string" },
+                  "idRegistroAfectado": { "type": "integer" },
+                  "datosAnteriores": { "type": "string" },
+                  "datosNuevos": { "type": "string" },
+                  "fecha": { "type": "string", "format": "date-time" }
+                },
+                "required": ["usuarioId", "accion", "tablaAfectada", "idRegistroAfectado", "fecha"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Auditoría actualizada exitosamente."
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Auditoria"],
+        "summary": "Eliminar una auditoría por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Auditoría eliminada exitosamente."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "tags": [
+    {
+      "name": "Usuario",
+      "description": "Endpoints para el manejo de usuarios."
+    }
+  ],
+  "paths": {
+    "/api/usuarios": {
+      "get": {
+        "tags": ["Usuario"],
+        "summary": "Obtener listado de usuarios.",
+        "description": "Requiere roles: admin.",
+        "responses": {
+          "200": {
+            "description": "Listado obtenido exitosamente."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Usuario"],
+        "summary": "Crear un nuevo usuario.",
+        "description": "Requiere roles: admin. El rol se asigna por defecto a 'cliente' (rolId=3) si no se especifica.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": { "type": "string" },
+                  "apellidos": { "type": "string" },
+                  "cedula": { "type": "string" },
+                  "telefono": { "type": "string" },
+                  "email": { "type": "string" },
+                  "password": { "type": "string" },
+                  "departamento": { "type": "string" },
+                  "direccion": { "type": "string" },
+                  "ciudad": { "type": "string" },
+                  "provincia": { "type": "string" },
+                  "codigoPostal": { "type": "string" },
+                  "foto": { "type": "string" },
+                  "estado": { "type": "string", "enum": ["activo", "inactivo"] }
+                },
+                "required": ["nombre", "apellidos", "cedula", "telefono", "email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario creado exitosamente."
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}": {
+      "put": {
+        "tags": ["Usuario"],
+        "summary": "Actualizar un usuario por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": { "type": "string" },
+                  "apellidos": { "type": "string" },
+                  "cedula": { "type": "string" },
+                  "telefono": { "type": "string" },
+                  "email": { "type": "string" },
+                  "password": { "type": "string" },
+                  "rolId": { "type": "integer" },
+                  "departamento": { "type": "string" },
+                  "direccion": { "type": "string" },
+                  "ciudad": { "type": "string" },
+                  "provincia": { "type": "string" },
+                  "codigoPostal": { "type": "string" },
+                  "foto": { "type": "string" },
+                  "estado": { "type": "string", "enum": ["activo", "inactivo"] }
+                },
+                "required": ["nombre", "apellidos", "cedula", "telefono", "email", "rolId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Usuario actualizado exitosamente."
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Usuario"],
+        "summary": "Eliminar un usuario por ID.",
+        "description": "Requiere roles: admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Usuario eliminado exitosamente."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "tags": [ { "name": "Sesiones", "description": "Gestión de sesiones (admin)." } ],
+  "paths": {
+    "/api/sesiones": {
+      "get": { "tags": ["Sesiones"], "summary": "Listar sesiones.", "description": "Requiere roles: admin.", "responses": { "200": { "description": "Listado exitoso." } } },
+      "post": { "tags": ["Sesiones"], "summary": "Crear sesión.", "description": "Requiere roles: admin.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "usuarioId": {"type": "integer"}, "token": {"type": "string"}, "fechaExpiracion": {"type": "string", "format": "date-time"} }, "required": ["usuarioId","token","fechaExpiracion"] } } } }, "responses": { "201": { "description": "Creado." } } }
+    },
+    "/api/sesiones/{id}": {
+      "put": { "tags": ["Sesiones"], "summary": "Actualizar sesión.", "description": "Requiere roles: admin.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Actualizado." } } },
+      "delete": { "tags": ["Sesiones"], "summary": "Eliminar sesión.", "description": "Requiere roles: admin.", "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}], "responses": { "204": { "description": "Eliminado." } } }
+    }
+  }
+}
